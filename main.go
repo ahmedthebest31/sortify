@@ -14,6 +14,7 @@ type Config struct {
 	PatchNumbers bool                `json:"patchNumbers"`
 	NumberWidth  int                 `json:"numberWidth"`
 	DryRun       bool                `json:"dryRun"`
+	Ignore       []string            `json:"ignore"`
 	Categories   map[string][]string `json:"categories"`
 }
 
@@ -42,6 +43,7 @@ func loadOrCreateConfig(path string) (Config, error) {
 		PatchNumbers: true,
 		NumberWidth:  3,
 		DryRun:       true,
+		Ignore:       []string{"thumbs.db", ".DS_Store", ".tmp"},
 		Categories:   defaultFileTypes,
 	}
 	data, err := json.MarshalIndent(config, "", "  ")
@@ -93,6 +95,16 @@ func toInt(s string) int {
 	return n
 }
 
+func shouldIgnore(name string, ignoreList []string) bool {
+	lower := strings.ToLower(name)
+	for _, item := range ignoreList {
+		if strings.Contains(lower, strings.ToLower(item)) {
+			return true
+		}
+	}
+	return false
+}
+
 func main() {
 	config, err := loadOrCreateConfig("config.json")
 	if err != nil {
@@ -102,6 +114,7 @@ func main() {
 
 	workingDir := config.WorkingDir
 	categories := config.Categories
+	ignoreList := config.Ignore
 
 	files, err := os.ReadDir(workingDir)
 	if err != nil {
@@ -114,6 +127,11 @@ func main() {
 			continue
 		}
 		originalName := file.Name()
+		if shouldIgnore(originalName, ignoreList) {
+			fmt.Printf("Ignored: %s\n", originalName)
+			continue
+		}
+
 		ext := filepath.Ext(originalName)
 		category := getCategory(ext, categories)
 		targetDir := filepath.Join(workingDir, category)
@@ -129,7 +147,6 @@ func main() {
 		if config.DryRun {
 			fmt.Printf("[Dry Run] Would move '%s' → '%s'\n", originalName, filepath.Join(category, finalName))
 		} else {
-			// Only create folder if we're about to move the file
 			err := os.MkdirAll(targetDir, os.ModePerm)
 			if err != nil {
 				fmt.Println("Error creating folder:", err)

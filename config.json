@@ -33,6 +33,7 @@
       ".mov",
       ".avi",
       ".mkv"
-    ]
+    ],
+    "ignore": ["thumbs.db", ".DS_Store", ".tmp"]
   }
 }
