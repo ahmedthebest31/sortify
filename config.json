@@ -2,6 +2,7 @@
   "workingDir": "./downloads",
   "patchNumbers": true,
   "numberWidth": 3,
+  "dryRun": true,
   "categories": {
     "archives": [
       ".zip",

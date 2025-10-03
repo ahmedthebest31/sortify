@@ -13,6 +13,7 @@ type Config struct {
 	WorkingDir   string              `json:"workingDir"`
 	PatchNumbers bool                `json:"patchNumbers"`
 	NumberWidth  int                 `json:"numberWidth"`
+	DryRun       bool                `json:"dryRun"`
 	Categories   map[string][]string `json:"categories"`
 }
 
@@ -40,6 +41,7 @@ func loadOrCreateConfig(path string) (Config, error) {
 		WorkingDir:   "./downloads",
 		PatchNumbers: true,
 		NumberWidth:  3,
+		DryRun:       true,
 		Categories:   defaultFileTypes,
 	}
 	data, err := json.MarshalIndent(config, "", "  ")
@@ -65,7 +67,6 @@ func patchFilenameSmart(name string, width int) string {
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
 
-	
 	segments := strings.Split(base, " ")
 	for i, segment := range segments {
 		trimmed := strings.TrimSpace(segment)
@@ -117,8 +118,6 @@ func main() {
 		category := getCategory(ext, categories)
 		targetDir := filepath.Join(workingDir, category)
 
-		os.MkdirAll(targetDir, os.ModePerm)
-
 		finalName := originalName
 		if config.PatchNumbers {
 			finalName = patchFilenameSmart(originalName, config.NumberWidth)
@@ -127,11 +126,21 @@ func main() {
 		oldPath := filepath.Join(workingDir, originalName)
 		newPath := filepath.Join(targetDir, finalName)
 
-		err := os.Rename(oldPath, newPath)
-		if err != nil {
-			fmt.Println("Error moving file:", err)
+		if config.DryRun {
+			fmt.Printf("[Dry Run] Would move '%s' → '%s'\n", originalName, filepath.Join(category, finalName))
 		} else {
-			fmt.Printf("Moved %s → %s\n", originalName, finalName)
+			// Only create folder if we're about to move the file
+			err := os.MkdirAll(targetDir, os.ModePerm)
+			if err != nil {
+				fmt.Println("Error creating folder:", err)
+				continue
+			}
+			err = os.Rename(oldPath, newPath)
+			if err != nil {
+				fmt.Println("Error moving file:", err)
+			} else {
+				fmt.Printf("Moved %s → %s\n", originalName, finalName)
+			}
 		}
 	}
 }
