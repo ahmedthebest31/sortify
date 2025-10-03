@@ -4,6 +4,8 @@
   "numberWidth": 3,
   "dryRun": false,
   "logLevel": "info",
+  "printSummary": true,
+"verboseOutput": false,
   "sanitizeNames": true,
   "sanitizeOptions": {
     "removeEmojis": true,

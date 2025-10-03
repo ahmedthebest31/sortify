@@ -25,8 +25,17 @@ type Config struct {
 	LogLevel        string              `json:"logLevel"`
 	SanitizeNames   bool                `json:"sanitizeNames"`
 	SanitizeOptions SanitizeOptions     `json:"sanitizeOptions"`
+	PrintSummary    bool                `json:"printSummary"`
+	VerboseOutput   bool                `json:"verboseOutput"`
 	Ignore          []string            `json:"ignore"`
 	Categories      map[string][]string `json:"categories"`
+}
+
+type RunStats struct {
+	Scanned int
+	Moved   int
+	Ignored int
+	Errors  int
 }
 
 var defaultFileTypes = map[string][]string{
@@ -61,8 +70,10 @@ func loadOrCreateConfig(path string) (Config, error) {
 			CollapseSpaces: true,
 			NormalizeCase:  "lower",
 		},
-		Ignore:     []string{".tmp", ".DS_Store", "thumbs.db"},
-		Categories: defaultFileTypes,
+		PrintSummary:  true,
+		VerboseOutput: false,
+		Ignore:        []string{".tmp", ".DS_Store", "thumbs.db"},
+		Categories:    defaultFileTypes,
 	}
 	data, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
@@ -70,6 +81,17 @@ func loadOrCreateConfig(path string) (Config, error) {
 	}
 	err = os.WriteFile(path, data, 0644)
 	return config, err
+}
+
+func getCategory(ext string, categories map[string][]string) string {
+	for category, extensions := range categories {
+		for _, e := range extensions {
+			if strings.EqualFold(ext, e) {
+				return category
+			}
+		}
+	}
+	return "public"
 }
 
 func sanitizeFilename(name string, opts SanitizeOptions) string {
@@ -170,6 +192,20 @@ func logHeader(logLevel string) {
 	f.WriteString(header)
 }
 
+func printAndLogSummary(stats RunStats, config Config) {
+	if !config.PrintSummary {
+		return
+	}
+
+	summary := fmt.Sprintf(
+		"\nSummary:\nScanned: %d\nMoved: %d\nIgnored: %d\nErrors: %d\n",
+		stats.Scanned, stats.Moved, stats.Ignored, stats.Errors,
+	)
+
+	fmt.Println(summary)
+	logAction(config.LogLevel, strings.ReplaceAll(summary, "\n", " | "))
+}
+
 func main() {
 	config, err := loadOrCreateConfig("config.json")
 	if err != nil {
@@ -182,6 +218,7 @@ func main() {
 	workingDir := config.WorkingDir
 	categories := config.Categories
 	ignoreList := config.Ignore
+	stats := RunStats{}
 
 	files, err := os.ReadDir(workingDir)
 	if err != nil {
@@ -194,9 +231,14 @@ func main() {
 		if file.IsDir() {
 			continue
 		}
+		stats.Scanned++
+
 		originalName := file.Name()
 		if shouldIgnore(originalName, ignoreList) {
-			fmt.Printf("Ignored: %s\n", originalName)
+			stats.Ignored++
+			if config.VerboseOutput {
+				fmt.Printf("Ignored: %s\n", originalName)
+			}
 			logAction(config.LogLevel, "Ignored: "+originalName)
 			continue
 		}
@@ -218,26 +260,35 @@ func main() {
 
 		if config.DryRun {
 			msg := fmt.Sprintf("[Dry Run] Would move '%s' → '%s'", originalName, filepath.Join(category, finalName))
-			fmt.Println(msg)
+			if config.VerboseOutput {
+				fmt.Println(msg)
+			}
 			if config.LogLevel == "debug" {
 				logAction(config.LogLevel, msg)
 			}
 		} else {
 			err := os.MkdirAll(targetDir, os.ModePerm)
 			if err != nil {
+				stats.Errors++
 				fmt.Println("Error creating folder:", err)
 				logAction(config.LogLevel, "Error creating folder: "+err.Error())
 				continue
 			}
 			err = os.Rename(oldPath, newPath)
 			if err != nil {
+				stats.Errors++
 				fmt.Println("Error moving file:", err)
 				logAction(config.LogLevel, "Error moving file: "+err.Error())
 			} else {
+				stats.Moved++
 				msg := fmt.Sprintf("Moved %s → %s", originalName, finalName)
-				fmt.Println(msg)
+				if config.VerboseOutput {
+					fmt.Println(msg)
+				}
 				logAction(config.LogLevel, msg)
 			}
 		}
 	}
+
+	printAndLogSummary(stats, config)
 }
