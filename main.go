@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Config struct {
@@ -14,6 +15,7 @@ type Config struct {
 	PatchNumbers bool                `json:"patchNumbers"`
 	NumberWidth  int                 `json:"numberWidth"`
 	DryRun       bool                `json:"dryRun"`
+	LogLevel     string              `json:"logLevel"`
 	Ignore       []string            `json:"ignore"`
 	Categories   map[string][]string `json:"categories"`
 }
@@ -43,6 +45,7 @@ func loadOrCreateConfig(path string) (Config, error) {
 		PatchNumbers: true,
 		NumberWidth:  3,
 		DryRun:       true,
+		LogLevel:     "info",
 		Ignore:       []string{"thumbs.db", ".DS_Store", ".tmp"},
 		Categories:   defaultFileTypes,
 	}
@@ -105,12 +108,45 @@ func shouldIgnore(name string, ignoreList []string) bool {
 	return false
 }
 
+func logAction(logLevel string, message string) {
+	if logLevel == "silent" {
+		return
+	}
+	f, err := os.OpenFile("organizer.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		fmt.Println("Error writing to log:", err)
+		return
+	}
+	defer f.Close()
+
+	timestamp := time.Now().Format("2006-01-02 15:04:05")
+	entry := fmt.Sprintf("[%s] %s\n", timestamp, message)
+	f.WriteString(entry)
+}
+
+func logHeader(logLevel string) {
+	if logLevel == "silent" {
+		return
+	}
+	f, err := os.OpenFile("organizer.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		fmt.Println("Error writing log header:", err)
+		return
+	}
+	defer f.Close()
+
+	header := fmt.Sprintf("\n--- Organizer Run: %s ---\n", time.Now().Format("2006-01-02 15:04:05"))
+	f.WriteString(header)
+}
+
 func main() {
 	config, err := loadOrCreateConfig("config.json")
 	if err != nil {
 		fmt.Println("Error loading config:", err)
 		return
 	}
+
+	logHeader(config.LogLevel)
 
 	workingDir := config.WorkingDir
 	categories := config.Categories
@@ -119,6 +155,7 @@ func main() {
 	files, err := os.ReadDir(workingDir)
 	if err != nil {
 		fmt.Println("Error reading directory:", err)
+		logAction(config.LogLevel, "Error reading directory: "+err.Error())
 		return
 	}
 
@@ -129,6 +166,7 @@ func main() {
 		originalName := file.Name()
 		if shouldIgnore(originalName, ignoreList) {
 			fmt.Printf("Ignored: %s\n", originalName)
+			logAction(config.LogLevel, "Ignored: "+originalName)
 			continue
 		}
 
@@ -145,18 +183,26 @@ func main() {
 		newPath := filepath.Join(targetDir, finalName)
 
 		if config.DryRun {
-			fmt.Printf("[Dry Run] Would move '%s' → '%s'\n", originalName, filepath.Join(category, finalName))
+			msg := fmt.Sprintf("[Dry Run] Would move '%s' → '%s'", originalName, filepath.Join(category, finalName))
+			fmt.Println(msg)
+			if config.LogLevel == "debug" {
+				logAction(config.LogLevel, msg)
+			}
 		} else {
 			err := os.MkdirAll(targetDir, os.ModePerm)
 			if err != nil {
 				fmt.Println("Error creating folder:", err)
+				logAction(config.LogLevel, "Error creating folder: "+err.Error())
 				continue
 			}
 			err = os.Rename(oldPath, newPath)
 			if err != nil {
 				fmt.Println("Error moving file:", err)
+				logAction(config.LogLevel, "Error moving file: "+err.Error())
 			} else {
-				fmt.Printf("Moved %s → %s\n", originalName, finalName)
+				msg := fmt.Sprintf("Moved %s → %s", originalName, finalName)
+				fmt.Println(msg)
+				logAction(config.LogLevel, msg)
 			}
 		}
 	}

@@ -2,7 +2,8 @@
   "workingDir": "./downloads",
   "patchNumbers": true,
   "numberWidth": 3,
-  "dryRun": true,
+  "logLevel": "info",
+  "dryRun": false,
   "categories": {
     "archives": [
       ".zip",
