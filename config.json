@@ -1,0 +1,35 @@
+{
+  "workingDir": "./downloads",
+  "categories": {
+    "archives": [
+      ".zip",
+      ".rar",
+      ".tar",
+      ".gz"
+    ],
+    "audio": [
+      ".mp3",
+      ".wav",
+      ".aac"
+    ],
+    "documents": [
+      ".pdf",
+      ".docx",
+      ".txt",
+      ".xlsx"
+    ],
+    "images": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".gif",
+      ".bmp"
+    ],
+    "videos": [
+      ".mp4",
+      ".mov",
+      ".avi",
+      ".mkv"
+    ]
+  }
+}
