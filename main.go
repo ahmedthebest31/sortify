@@ -8,16 +8,25 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
+type SanitizeOptions struct {
+	RemoveEmojis   bool   `json:"removeEmojis"`
+	CollapseSpaces bool   `json:"collapseSpaces"`
+	NormalizeCase  string `json:"normalizeCase"` // "lower", "upper", "none"
+}
+
 type Config struct {
-	WorkingDir   string              `json:"workingDir"`
-	PatchNumbers bool                `json:"patchNumbers"`
-	NumberWidth  int                 `json:"numberWidth"`
-	DryRun       bool                `json:"dryRun"`
-	LogLevel     string              `json:"logLevel"`
-	Ignore       []string            `json:"ignore"`
-	Categories   map[string][]string `json:"categories"`
+	WorkingDir      string              `json:"workingDir"`
+	PatchNumbers    bool                `json:"patchNumbers"`
+	NumberWidth     int                 `json:"numberWidth"`
+	DryRun          bool                `json:"dryRun"`
+	LogLevel        string              `json:"logLevel"`
+	SanitizeNames   bool                `json:"sanitizeNames"`
+	SanitizeOptions SanitizeOptions     `json:"sanitizeOptions"`
+	Ignore          []string            `json:"ignore"`
+	Categories      map[string][]string `json:"categories"`
 }
 
 var defaultFileTypes = map[string][]string{
@@ -41,13 +50,19 @@ func loadOrCreateConfig(path string) (Config, error) {
 	}
 
 	config = Config{
-		WorkingDir:   "./downloads",
-		PatchNumbers: true,
-		NumberWidth:  3,
-		DryRun:       true,
-		LogLevel:     "info",
-		Ignore:       []string{"thumbs.db", ".DS_Store", ".tmp"},
-		Categories:   defaultFileTypes,
+		WorkingDir:    "./downloads",
+		PatchNumbers:  true,
+		NumberWidth:   3,
+		DryRun:        true,
+		LogLevel:      "info",
+		SanitizeNames: false,
+		SanitizeOptions: SanitizeOptions{
+			RemoveEmojis:   true,
+			CollapseSpaces: true,
+			NormalizeCase:  "lower",
+		},
+		Ignore:     []string{".tmp", ".DS_Store", "thumbs.db"},
+		Categories: defaultFileTypes,
 	}
 	data, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
@@ -57,15 +72,31 @@ func loadOrCreateConfig(path string) (Config, error) {
 	return config, err
 }
 
-func getCategory(ext string, categories map[string][]string) string {
-	for category, extensions := range categories {
-		for _, e := range extensions {
-			if strings.EqualFold(ext, e) {
-				return category
+func sanitizeFilename(name string, opts SanitizeOptions) string {
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+
+	if opts.RemoveEmojis {
+		base = strings.Map(func(r rune) rune {
+			if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsSpace(r) {
+				return r
 			}
-		}
+			return -1
+		}, base)
 	}
-	return "public"
+
+	if opts.CollapseSpaces {
+		base = strings.Join(strings.Fields(base), " ")
+	}
+
+	switch opts.NormalizeCase {
+	case "lower":
+		base = strings.ToLower(base)
+	case "upper":
+		base = strings.ToUpper(base)
+	}
+
+	return base + ext
 }
 
 func patchFilenameSmart(name string, width int) string {
@@ -170,14 +201,17 @@ func main() {
 			continue
 		}
 
+		finalName := originalName
+		if config.SanitizeNames {
+			finalName = sanitizeFilename(finalName, config.SanitizeOptions)
+		}
+		if config.PatchNumbers {
+			finalName = patchFilenameSmart(finalName, config.NumberWidth)
+		}
+
 		ext := filepath.Ext(originalName)
 		category := getCategory(ext, categories)
 		targetDir := filepath.Join(workingDir, category)
-
-		finalName := originalName
-		if config.PatchNumbers {
-			finalName = patchFilenameSmart(originalName, config.NumberWidth)
-		}
 
 		oldPath := filepath.Join(workingDir, originalName)
 		newPath := filepath.Join(targetDir, finalName)
