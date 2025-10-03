@@ -1,5 +1,7 @@
 {
   "workingDir": "./downloads",
+  "patchNumbers": true,
+  "numberWidth": 3,
   "categories": {
     "archives": [
       ".zip",

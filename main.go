@@ -5,15 +5,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
 type Config struct {
-	WorkingDir string              `json:"workingDir"`
-	Categories map[string][]string `json:"categories"`
+	WorkingDir   string              `json:"workingDir"`
+	PatchNumbers bool                `json:"patchNumbers"`
+	NumberWidth  int                 `json:"numberWidth"`
+	Categories   map[string][]string `json:"categories"`
 }
 
-var fileTypes = map[string][]string{
+var defaultFileTypes = map[string][]string{
 	"images":    {".jpg", ".jpeg", ".png", ".gif", ".bmp"},
 	"videos":    {".mp4", ".mov", ".avi", ".mkv"},
 	"documents": {".pdf", ".docx", ".txt", ".xlsx"},
@@ -34,8 +37,10 @@ func loadOrCreateConfig(path string) (Config, error) {
 	}
 
 	config = Config{
-		WorkingDir: "./downloads",
-		Categories: fileTypes,
+		WorkingDir:   "./downloads",
+		PatchNumbers: true,
+		NumberWidth:  3,
+		Categories:   defaultFileTypes,
 	}
 	data, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
@@ -54,6 +59,37 @@ func getCategory(ext string, categories map[string][]string) string {
 		}
 	}
 	return "public"
+}
+
+func patchFilenameSmart(name string, width int) string {
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+
+	
+	segments := strings.Split(base, " ")
+	for i, segment := range segments {
+		trimmed := strings.TrimSpace(segment)
+		if isNumeric(trimmed) {
+			num := toInt(trimmed)
+			padded := fmt.Sprintf("%0*d", width, num)
+			segments[i] = strings.Replace(segment, trimmed, padded, 1)
+		}
+	}
+
+	return strings.Join(segments, " ") + ext
+}
+
+func isNumeric(s string) bool {
+	_, err := strconv.Atoi(s)
+	return err == nil
+}
+
+func toInt(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0
+	}
+	return n
 }
 
 func main() {
@@ -76,19 +112,26 @@ func main() {
 		if file.IsDir() {
 			continue
 		}
-		ext := filepath.Ext(file.Name())
+		originalName := file.Name()
+		ext := filepath.Ext(originalName)
 		category := getCategory(ext, categories)
 		targetDir := filepath.Join(workingDir, category)
 
 		os.MkdirAll(targetDir, os.ModePerm)
-		oldPath := filepath.Join(workingDir, file.Name())
-		newPath := filepath.Join(targetDir, file.Name())
+
+		finalName := originalName
+		if config.PatchNumbers {
+			finalName = patchFilenameSmart(originalName, config.NumberWidth)
+		}
+
+		oldPath := filepath.Join(workingDir, originalName)
+		newPath := filepath.Join(targetDir, finalName)
 
 		err := os.Rename(oldPath, newPath)
 		if err != nil {
 			fmt.Println("Error moving file:", err)
 		} else {
-			fmt.Printf("Moved %s to %s\n", file.Name(), category)
+			fmt.Printf("Moved %s → %s\n", originalName, finalName)
 		}
 	}
 }
