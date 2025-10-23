@@ -1,53 +1,25 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 	"unicode"
+
+	"go-file-organizer/setup"
+	"go-file-organizer/types"
 )
 
-type SanitizeOptions struct {
-	RemoveEmojis   bool   `json:"removeEmojis"`
-	CollapseSpaces bool   `json:"collapseSpaces"`
-	NormalizeCase  string `json:"normalizeCase"` // "lower", "upper", "none"
-}
 
-type Config struct {
-	WorkingDir      string              `json:"workingDir"`
-	PatchNumbers    bool                `json:"patchNumbers"`
-	NumberWidth     int                 `json:"numberWidth"`
-	DryRun          bool                `json:"dryRun"`
-	LogLevel        string              `json:"logLevel"`
-	SanitizeNames   bool                `json:"sanitizeNames"`
-	SanitizeOptions SanitizeOptions     `json:"sanitizeOptions"`
-	PrintSummary    bool                `json:"printSummary"`
-	VerboseOutput   bool                `json:"verboseOutput"`
-	Ignore          []string            `json:"ignore"`
-	Categories      map[string][]string `json:"categories"`
-}
 
-type RunStats struct {
-	Scanned int
-	Moved   int
-	Ignored int
-	Errors  int
-}
-
-var defaultFileTypes = map[string][]string{
-	"images":    {".jpg", ".jpeg", ".png", ".gif", ".bmp"},
-	"videos":    {".mp4", ".mov", ".avi", ".mkv"},
-	"documents": {".pdf", ".docx", ".txt", ".xlsx"},
-	"audio":     {".mp3", ".wav", ".aac"},
-	"archives":  {".zip", ".rar", ".tar", ".gz"},
-}
-
-func loadOrCreateConfig(path string) (Config, error) {
-	var config Config
+func loadOrCreateConfig(path string) (types.Config, error) {
+	var config types.Config
 
 	if _, err := os.Stat(path); err == nil {
 		data, err := os.ReadFile(path)
@@ -56,31 +28,54 @@ func loadOrCreateConfig(path string) (Config, error) {
 		}
 		err = json.Unmarshal(data, &config)
 		return config, err
-	}
+	} else if os.IsNotExist(err) {
+		fmt.Print("Configuration file not found. Would you like to create a default one? (y/n): ")
+		reader := bufio.NewReader(os.Stdin)
+		input, _ := reader.ReadString('\n')
+		input = strings.TrimSpace(strings.ToLower(input))
 
-	config = Config{
-		WorkingDir:    "./downloads",
-		PatchNumbers:  true,
-		NumberWidth:   3,
-		DryRun:        true,
-		LogLevel:      "info",
-		SanitizeNames: false,
-		SanitizeOptions: SanitizeOptions{
-			RemoveEmojis:   true,
-			CollapseSpaces: true,
-			NormalizeCase:  "lower",
-		},
-		PrintSummary:  true,
-		VerboseOutput: false,
-		Ignore:        []string{".tmp", ".DS_Store", "thumbs.db"},
-		Categories:    defaultFileTypes,
-	}
-	data, err := json.MarshalIndent(config, "", "  ")
-	if err != nil {
+		if input == "y" || input == "yes" {
+			fmt.Println("Creating default configuration file...")
+			config = types.Config{
+				WorkingDir:    "./downloads",
+				PatchNumbers:  true,
+				NumberWidth:   3,
+				NumberPatchingMode: "all",
+				DryRun:        true,
+				LogLevel:      "info",
+				SanitizeNames: false,
+				SanitizeOptions: types.SanitizeOptions{
+					RemoveEmojis:   true,
+					CollapseSpaces: true,
+					NormalizeCase:  "lower",
+				},
+				PrintSummary:  true,
+				VerboseOutput: false,
+				Ignore:        []string{".tmp", ".DS_Store", "thumbs.db"},
+				Categories:    types.DefaultFileTypes,
+			}
+			data, err := json.MarshalIndent(config, "", "  ")
+			if err != nil {
+				return config, err
+			}
+			err = os.WriteFile(path, data, 0644)
+			return config, err
+		} else {
+			if err := setup.RunConfigWizard(path); err != nil {
+				return config, fmt.Errorf("error running configuration wizard: %w", err)
+			}
+			// Reload the config after the wizard creates it
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return config, err
+			}
+			err = json.Unmarshal(data, &config)
+			return config, err
+		}
+	} else {
+		// Some other error occurred
 		return config, err
 	}
-	err = os.WriteFile(path, data, 0644)
-	return config, err
 }
 
 func getCategory(ext string, categories map[string][]string) string {
@@ -94,7 +89,7 @@ func getCategory(ext string, categories map[string][]string) string {
 	return "public"
 }
 
-func sanitizeFilename(name string, opts SanitizeOptions) string {
+func sanitizeFilename(name string, opts types.SanitizeOptions) string {
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
 
@@ -121,21 +116,32 @@ func sanitizeFilename(name string, opts SanitizeOptions) string {
 	return base + ext
 }
 
-func patchFilenameSmart(name string, width int) string {
+
+
+func patchFilename(name string, width int, mode string) string {
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
 
-	segments := strings.Split(base, " ")
-	for i, segment := range segments {
-		trimmed := strings.TrimSpace(segment)
-		if isNumeric(trimmed) {
-			num := toInt(trimmed)
+	re := regexp.MustCompile(`-?\d+`)
+	numbers := re.FindAllString(base, -1)
+
+	if len(numbers) > 0 {
+		switch mode {
+		case "first":
+			firstNum := numbers[0]
+			num, _ := strconv.Atoi(firstNum)
 			padded := fmt.Sprintf("%0*d", width, num)
-			segments[i] = strings.Replace(segment, trimmed, padded, 1)
+			base = strings.Replace(base, firstNum, padded, 1)
+		case "all":
+			for _, numStr := range numbers {
+				num, _ := strconv.Atoi(numStr)
+				padded := fmt.Sprintf("%0*d", width, num)
+				base = strings.Replace(base, numStr, padded, 1)
+			}
 		}
 	}
 
-	return strings.Join(segments, " ") + ext
+	return base + ext
 }
 
 func isNumeric(s string) bool {
@@ -192,7 +198,7 @@ func logHeader(logLevel string) {
 	f.WriteString(header)
 }
 
-func printAndLogSummary(stats RunStats, config Config) {
+func printAndLogSummary(stats types.RunStats, config types.Config) {
 	if !config.PrintSummary {
 		return
 	}
@@ -218,7 +224,7 @@ func main() {
 	workingDir := config.WorkingDir
 	categories := config.Categories
 	ignoreList := config.Ignore
-	stats := RunStats{}
+	stats := types.RunStats{}
 
 	files, err := os.ReadDir(workingDir)
 	if err != nil {
@@ -248,7 +254,7 @@ func main() {
 			finalName = sanitizeFilename(finalName, config.SanitizeOptions)
 		}
 		if config.PatchNumbers {
-			finalName = patchFilenameSmart(finalName, config.NumberWidth)
+			finalName = patchFilename(finalName, config.NumberWidth, config.NumberPatchingMode)
 		}
 
 		ext := filepath.Ext(originalName)
