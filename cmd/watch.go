@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"sortify/organizer"
+	"github.com/ahmedthebest31/sortify/organizer"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"sortify/organizer"
-	"sortify/types"
+	"github.com/ahmedthebest31/sortify/organizer"
+	"github.com/ahmedthebest31/sortify/types"
 
 	"github.com/AlecAivazis/survey/v2"
 	"github.com/spf13/cobra"

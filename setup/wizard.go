@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"sortify/types"
+	"github.com/ahmedthebest31/sortify/types"
 )
 
 func Prompt(message string, defaultValue string) string {

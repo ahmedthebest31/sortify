@@ -1,6 +1,6 @@
 package main
 
-import "sortify/cmd"
+import "github.com/ahmedthebest31/sortify/cmd"
 
 func main() {
 	cmd.Execute()

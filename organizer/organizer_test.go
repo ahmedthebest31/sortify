@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"sortify/types"
+	"github.com/ahmedthebest31/sortify/types"
 )
 
 func TestOrganizer_OrganizeFile(t *testing.T) {

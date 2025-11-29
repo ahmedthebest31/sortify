@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"sortify/types"
+	"github.com/ahmedthebest31/sortify/types"
 )
 
 type Organizer struct {
