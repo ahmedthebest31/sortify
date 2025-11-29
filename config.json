@@ -2,8 +2,8 @@
   "workingDir": "./downloads",
   "patchNumbers": true,
   "numberWidth": 3,
-  "numberPatchingMode": "all",
-  "dryRun": true,
+  "numberPatchingMode": "first",
+  "dryRun": false,
   "logLevel": "info",
   "sanitizeNames": false,
   "sanitizeOptions": {
