@@ -1,4 +1,4 @@
-module sortify
+module github.com/ahmedthebest31/sortify
 
 go 1.25.1
 
