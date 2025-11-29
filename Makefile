@@ -1,4 +1,4 @@
-BINARY_NAME=go-file-organizer
+BINARY_NAME=sortify
 
 build:
 	go build -o bin/$(BINARY_NAME) main.go

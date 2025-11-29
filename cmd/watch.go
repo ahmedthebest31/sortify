@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"go-file-organizer/organizer"
+	"sortify/organizer"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/cobra"
@@ -22,7 +22,6 @@ var watchCmd = &cobra.Command{
 		if err != nil {
 			log.Fatal(err)
 		}
-		defer watcher.Close()
 
 		done := make(chan bool)
 		org := organizer.New(config)

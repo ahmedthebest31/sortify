@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go-file-organizer/types"
+	"sortify/types"
 )
 
 func Prompt(message string, defaultValue string) string {
@@ -26,16 +26,16 @@ func RunConfigWizard(path string) error {
 	fmt.Println("🧙 Welcome to the Config Wizard!")
 	fmt.Println("Answer the following questions to customize your config.")
 
-			config := types.Config{
-		WorkingDir:    Prompt("Working directory", "./downloads"),
-		PatchNumbers:  strings.ToLower(Prompt("Enable number patching (y/n)", "y")) == "y",
+	config := types.Config{
+		WorkingDir:         Prompt("Working directory", "./downloads"),
+		PatchNumbers:       strings.ToLower(Prompt("Enable number patching (y/n)", "y")) == "y",
 		NumberPatchingMode: Prompt("Number patching mode (first/all/none)", "all"),
-		DryRun:        strings.ToLower(Prompt("Enable dry run mode (y/n)", "y")) == "y",
-		LogLevel:      Prompt("Log level (silent/info/debug)", "info"),
-		SanitizeNames: strings.ToLower(Prompt("Enable filename sanitization (y/n)", "n")) == "y",
-		PrintSummary:  strings.ToLower(Prompt("Print summary report (y/n)", "y")) == "y",
-		VerboseOutput: strings.ToLower(Prompt("Enable verbose output (y/n)", "n")) == "y",
-		Ignore:        []string{".tmp", ".DS_Store", "thumbs.db"},
+		DryRun:             strings.ToLower(Prompt("Enable dry run mode (y/n)", "y")) == "y",
+		LogLevel:           Prompt("Log level (silent/info/debug)", "info"),
+		SanitizeNames:      strings.ToLower(Prompt("Enable filename sanitization (y/n)", "n")) == "y",
+		PrintSummary:       strings.ToLower(Prompt("Print summary report (y/n)", "y")) == "y",
+		VerboseOutput:      strings.ToLower(Prompt("Enable verbose output (y/n)", "n")) == "y",
+		Ignore:             []string{".tmp", ".DS_Store", "thumbs.db"},
 	}
 
 	numWidthStr := Prompt("Number width", "3")
@@ -93,4 +93,3 @@ func RunConfigWizard(path string) error {
 	fmt.Println("\n✅ Config file created successfully!")
 	return nil
 }
-

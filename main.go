@@ -1,6 +1,6 @@
 package main
 
-import "go-file-organizer/cmd"
+import "sortify/cmd"
 
 func main() {
 	cmd.Execute()

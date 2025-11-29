@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"go-file-organizer/organizer"
-	"go-file-organizer/types"
+	"sortify/organizer"
+	"sortify/types"
 
+	"github.com/AlecAivazis/survey/v2"
 	"github.com/spf13/cobra"
 )
 
@@ -23,7 +24,54 @@ var rootCmd = &cobra.Command{
 into categories based on their extensions. It supports watch mode, 
 custom categories, and more.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		// If no arguments, run the organizer once
+		// Check if the directory flag was explicitly set
+		flagSet := cmd.Flags().Changed("dir")
+
+		if !flagSet {
+			// Interactive Mode
+			cwd := GetCWD()
+
+			// Safety Check: Don't run in sensitive dirs by default
+			if isSensitive, reason := IsSensitiveDir(cwd); isSensitive {
+				fmt.Printf("Error: You are trying to run this in a sensitive directory: %s (%s)\n", cwd, reason)
+				fmt.Println("Please provide a specific directory using --dir or run from a safer location.")
+				os.Exit(1)
+			}
+
+			fmt.Printf("Warning: No directory specified. Defaulting to current working directory: %s\n", cwd)
+			if !AskForConfirmation("Do you want to proceed?") {
+				fmt.Println("Operation cancelled.")
+				os.Exit(0)
+			}
+
+			// Use survey to ask for directory if user wants to change it?
+			// The requirement says: "if the user pass it to the program... otherwise it will use the current working directory"
+			// But also "interactive mode to use it if I don't remember the argument"
+			// So let's offer to change the directory.
+
+			prompt := &survey.Input{
+				Message: "Enter directory to organize (leave empty for current):",
+				Default: cwd,
+			}
+			var selectedDir string
+			survey.AskOne(prompt, &selectedDir)
+
+			if selectedDir != "" {
+				config.WorkingDir = selectedDir
+			} else {
+				config.WorkingDir = cwd
+			}
+
+		} else {
+			// Flag was set, just check safety
+			if isSensitive, reason := IsSensitiveDir(config.WorkingDir); isSensitive {
+				fmt.Printf("Warning: You are organizing a sensitive directory: %s (%s)\n", config.WorkingDir, reason)
+				if !AskForConfirmation("Are you sure you want to continue?") {
+					os.Exit(0)
+				}
+			}
+		}
+
 		org := organizer.New(config)
 		if err := org.Run(); err != nil {
 			fmt.Println("Error running organizer:", err)
@@ -43,7 +91,8 @@ func init() {
 	cobra.OnInitialize(initConfig)
 
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is ./config.json)")
-	rootCmd.PersistentFlags().StringVar(&config.WorkingDir, "dir", "./downloads", "Working directory to organize")
+	// Default value for dir is now empty string so we can detect if it was changed
+	rootCmd.PersistentFlags().StringVar(&config.WorkingDir, "dir", "", "Working directory to organize")
 	rootCmd.PersistentFlags().BoolVar(&config.DryRun, "dry-run", false, "Perform a dry run without moving files")
 	rootCmd.PersistentFlags().BoolVar(&config.VerboseOutput, "verbose", false, "Enable verbose output")
 }

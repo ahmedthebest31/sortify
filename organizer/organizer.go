@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"go-file-organizer/types"
+	"sortify/types"
 )
 
 type Organizer struct {
@@ -121,7 +121,7 @@ func (o *Organizer) shouldIgnore(name string) bool {
 func (o *Organizer) handleDuplicate(dir, name string) string {
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
-	
+
 	// If file doesn't exist, return original name
 	path := filepath.Join(dir, name)
 	if _, err := os.Stat(path); os.IsNotExist(err) {
@@ -136,7 +136,7 @@ func (o *Organizer) handleDuplicate(dir, name string) string {
 			return newName
 		}
 	}
-	
+
 	// Fallback to timestamp if 1000 attempts fail
 	return fmt.Sprintf("%s_%d%s", base, time.Now().Unix(), ext)
 }

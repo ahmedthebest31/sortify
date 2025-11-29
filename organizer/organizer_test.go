@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go-file-organizer/types"
+	"sortify/types"
 )
 
 func TestOrganizer_OrganizeFile(t *testing.T) {

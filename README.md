@@ -1,4 +1,4 @@
-# Go File Organizer
+# Sortify
 
 A powerful, cross-platform CLI tool to organize your files into categories based on their extensions.
 
@@ -22,7 +22,7 @@ A powerful, cross-platform CLI tool to organize your files into categories based
     ```
 3.  Build the binary:
     ```bash
-    go build -o go-file-organizer main.go
+    go build -o sortify main.go
     ```
 
 ## Usage
@@ -32,7 +32,7 @@ A powerful, cross-platform CLI tool to organize your files into categories based
 Run the tool to organize the current directory (or specified directory):
 
 ```bash
-./go-file-organizer --dir ./downloads
+./sortify --dir ./downloads
 ```
 
 ### Watch Mode
@@ -40,7 +40,7 @@ Run the tool to organize the current directory (or specified directory):
 Watch a directory for new files:
 
 ```bash
-./go-file-organizer watch --dir ./downloads
+./sortify watch --dir ./downloads
 ```
 
 ### Configuration

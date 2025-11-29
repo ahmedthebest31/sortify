@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"go-file-organizer/types"
+	"sortify/types"
 )
 
 func getCategory(ext string, categories map[string][]string) string {
