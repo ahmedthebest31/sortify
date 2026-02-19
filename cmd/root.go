@@ -18,11 +18,12 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "go-file-organizer",
-	Short: "A powerful file organizer CLI",
-	Long: `Go File Organizer is a CLI tool to help you organize your files 
-into categories based on their extensions. It supports watch mode, 
-custom categories, and more.`,
+	Use:   "sortify",
+	Short: "🚀 A powerful and smart file organizer CLI",
+	Long: `Sortify is a modern CLI tool written in Go that helps you keep your 
+cluttered folders (like Downloads or Desktop) organized automatically. 
+It supports interactive directory selection, safe path guarding, and 
+real-time monitoring via Watch Mode.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		// Check if the directory flag was explicitly set
 		flagSet := cmd.Flags().Changed("dir")
