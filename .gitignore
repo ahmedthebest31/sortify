@@ -9,7 +9,10 @@ bin/
 # Project specific
 docs/
 trash/
-organizer.log
+*.log
+
+# Build artifacts
+dist/
 
 # Go
 vendor/

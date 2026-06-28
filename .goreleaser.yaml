@@ -14,10 +14,11 @@ builds:
     goarch:
       - amd64
       - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
 
 archives:
   - format: tar.gz
-    # this name template makes the search for binary easier for users
     name_template: >-
       {{ .ProjectName }}_
       {{- title .Os }}_
@@ -25,10 +26,14 @@ archives:
       {{- else }}{{ .Arch }}{{ end }}
     format_overrides:
       - goos: windows
-        format: zip
+        format: binary
+    files:
+      - LICENSE
+      - README.md
 
 checksum:
   name_template: 'checksums.txt'
+  algorithm: sha256
 
 snapshot:
   name_template: "{{ incpatch .Version }}-next"
@@ -39,3 +44,11 @@ changelog:
     exclude:
       - '^docs:'
       - '^test:'
+      - '^ci:'
+
+release:
+  github:
+    owner: ahmedthebest31
+    name: sortify
+  prerelease: auto
+  make_latest: true

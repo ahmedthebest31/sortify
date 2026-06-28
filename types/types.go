@@ -13,6 +13,7 @@ type Config struct {
 	NumberPatchingMode string              `json:"numberPatchingMode"` // "first", "all", "none"
 	DryRun             bool                `json:"dryRun"`
 	LogLevel           string              `json:"logLevel"`
+	LogPath            string              `json:"logPath"`
 	SanitizeNames      bool                `json:"sanitizeNames"`
 	SanitizeOptions    SanitizeOptions     `json:"sanitizeOptions"`
 	PrintSummary       bool                `json:"printSummary"`
