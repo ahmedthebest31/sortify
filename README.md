@@ -1,5 +1,5 @@
 
-# Sortify
+# Sortify 🚀
 
 [![Go](https://github.com/ahmedthebest31/sortify/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedthebest31/sortify/actions/workflows/ci.yml)
 [![Release](https://github.com/ahmedthebest31/sortify/actions/workflows/release.yml/badge.svg)](https://github.com/ahmedthebest31/sortify/actions/workflows/release.yml)
@@ -7,28 +7,28 @@
 [![License](https://img.shields.io/github/license/ahmedthebest31/sortify)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/ahmedthebest31/sortify/total)](https://github.com/ahmedthebest31/sortify/releases)
 
-**Sortify** is a fast, safety-first CLI tool that automatically organizes files in a directory into categorized folders (Images, Documents, Videos, Archives, Code, etc.). Written in Go, it compiles to a single static binary with no runtime dependencies. Supports dry-run previews, filename sanitization, real-time watch mode, and custom configuration.
+**Sortify** 🗂️ is a fast, safety-first CLI tool that automatically organizes files in a directory into categorized folders (Images, Documents, Videos, Archives, Code, etc.). Written in Go, it compiles to a single static binary with no runtime dependencies. Supports dry-run previews, filename sanitization, real-time watch mode, and custom configuration.
 
 ---
 
-## Features
+## Features ✨
 
-- **Smart categorization** -- files are sorted by extension into logical folders
-- **Watch mode** -- monitor a directory in real-time and organize files as they arrive (recursive)
-- **Safety guards** -- prevents accidental organization of system roots, home, or Windows system directories
-- **Interactive mode** -- if you run without flags, you get a guided prompt
-- **Dry-run mode** -- preview all changes without moving a single file
-- **Filename sanitization** -- remove emojis, collapse spaces, normalize case
-- **Number patching** -- zero-pad numbers in filenames (lesson1 -> lesson001)
-- **Custom configuration** -- JSON-based config for categories, ignore patterns, and more
-- **Cross-platform** -- Windows, macOS, Linux (amd64 + arm64)
-- **Single binary** -- no dependencies, no runtime required
+- **📂 Smart categorization** -- files are sorted by extension into logical folders
+- **👀 Watch mode** -- monitor a directory in real-time and organize files as they arrive (recursive)
+- **🛡️ Safety guards** -- prevents accidental organization of system roots, home, or Windows system directories
+- **💬 Interactive mode** -- if you run without flags, you get a guided prompt
+- **👁️ Dry-run mode** -- preview all changes without moving a single file
+- **🧹 Filename sanitization** -- remove emojis, collapse spaces, normalize case
+- **🔢 Number patching** -- zero-pad numbers in filenames (lesson1 -> lesson001)
+- **⚙️ Custom configuration** -- JSON-based config for categories, ignore patterns, and more
+- **💻 Cross-platform** -- Windows, macOS, Linux (amd64 + arm64)
+- **📦 Single binary** -- no dependencies, no runtime required
 
 ---
 
-## Installation
+## Installation 📥
 
-### Via Go (any platform)
+### Via Go (any platform) 🐹
 
 ```bash
 go install github.com/ahmedthebest31/sortify@latest
@@ -36,15 +36,15 @@ go install github.com/ahmedthebest31/sortify@latest
 
 Make sure `$GOPATH/bin` is in your `PATH`.
 
-### Via GitHub Releases
+### Via GitHub Releases ⬇️
 
 Download the pre-built binary for your platform from the [Releases page](https://github.com/ahmedthebest31/sortify/releases).
 
-- Linux: `sortify_Linux_x86_64.tar.gz`
-- macOS: `sortify_Darwin_x86_64.tar.gz` or `sortify_Darwin_arm64.tar.gz` (Apple Silicon)
-- Windows: `sortify_Windows_x86_64.exe`
+- 🐧 Linux: `sortify_Linux_x86_64.tar.gz`
+- 🍎 macOS: `sortify_Darwin_x86_64.tar.gz` or `sortify_Darwin_arm64.tar.gz` (Apple Silicon)
+- 🪟 Windows: `sortify_Windows_x86_64.exe`
 
-### Via Winget (Windows)
+### Via Winget (Windows) 🪟
 
 ```powershell
 winget install AhmedSamy.Sortify
@@ -52,7 +52,7 @@ winget install AhmedSamy.Sortify
 
 ---
 
-## Usage
+## Usage 🛠️
 
 ```
 sortify [flags]
@@ -100,7 +100,7 @@ sortify --dir ~/Downloads --config ~/my-config.json
 
 ---
 
-## Configuration
+## Configuration ⚙️
 
 Sortify reads `config.json` from the current directory (or a custom path via `--config`). If no file is found, sensible defaults are used.
 
@@ -150,10 +150,10 @@ Sortify reads `config.json` from the current directory (or a custom path via `--
 
 ---
 
-## Contributing
+## Contributing 🤝
 
 Contributions are welcome. Open an issue or submit a pull request on [GitHub](https://github.com/ahmedthebest31/sortify).
 
-## License
+## License 📄
 
 MIT License. See [LICENSE](LICENSE).
