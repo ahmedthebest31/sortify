@@ -5,7 +5,7 @@
 [![build: passing](https://github.com/ahmedthebest31/sortify/actions/workflows/release.yml/badge.svg)](https://github.com/ahmedthebest31/sortify/actions/workflows/release.yml)
 [![Go: v1.26.4](https://img.shields.io/github/go-mod/go-version/ahmedthebest31/sortify)](https://golang.org/)
 [![license: MIT](https://img.shields.io/github/license/ahmedthebest31/sortify)](LICENSE)
-[![downloads: 1.5k](https://img.shields.io/github/downloads/ahmedthebest31/sortify/total)](https://github.com/ahmedthebest31/sortify/releases)
+[![downloads: 1.6k](https://img.shields.io/github/downloads/ahmedthebest31/sortify/total)](https://github.com/ahmedthebest31/sortify/releases)
 
 **Sortify** 🗂️ is a fast, safety-first CLI tool that automatically organizes files in a directory into categorized folders (Images, Documents, Videos, Archives, Code, etc.). Written in Go, it compiles to a single static binary with no runtime dependencies. Supports dry-run previews, filename sanitization, real-time watch mode, and custom configuration.
 
